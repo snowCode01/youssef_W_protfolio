@@ -8,20 +8,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        black: '#050505',
-        darkBrown: '#2B1D17',
-        mediumBrown: '#533C2A',
-        cream: '#E8DEC9',
+        // Theme-aware tokens (values live in src/index.css as CSS variables)
+        black: 'rgb(var(--c-bg) / <alpha-value>)',
+        cream: 'rgb(var(--c-ink) / <alpha-value>)',
+        darkBrown: 'rgb(var(--c-surface) / <alpha-value>)',
+        mediumBrown: 'rgb(var(--c-surface-2) / <alpha-value>)',
+        accent: 'rgb(var(--c-accent) / <alpha-value>)',
+        accent2: 'rgb(var(--c-accent-2) / <alpha-value>)',
+        accent3: 'rgb(var(--c-accent-3) / <alpha-value>)',
+        accentContrast: 'rgb(var(--c-accent-contrast) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['Inter', 'Outfit', 'sans-serif'],
       },
       boxShadow: {
-        '3d': '0 20px 50px rgba(0, 0, 0, 0.8), 0 10px 20px rgba(43, 29, 23, 0.4)',
-        '3d-hover': '0 30px 60px rgba(0, 0, 0, 0.9), 0 15px 30px rgba(232, 222, 201, 0.2)',
-        'glow-cream': '0 0 25px rgba(232, 222, 201, 0.35)',
-        'glow-brown': '0 0 25px rgba(83, 60, 42, 0.5)',
-        'ring-inner': 'inset 0 4px 10px rgba(0, 0, 0, 0.6), 0 0 15px rgba(232, 222, 201, 0.2)',
+        '3d': 'var(--shadow-3d)',
+        '3d-hover': 'var(--shadow-3d-hover)',
+        'glow-cream': 'var(--shadow-glow)',
+        'glow-accent': 'var(--shadow-glow-accent)',
+        'ring-inner': 'inset 0 4px 10px rgba(0, 0, 0, 0.35)',
+      },
+      backgroundImage: {
+        'accent-gradient': 'linear-gradient(115deg, rgb(var(--c-accent)) 0%, rgb(var(--c-accent-2)) 55%, rgb(var(--c-accent-3)) 100%)',
       },
       animation: {
         'orbit-1': 'orbit1 12s linear infinite',
@@ -29,6 +38,8 @@ export default {
         'orbit-3': 'orbit3 24s linear infinite',
         'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
         'float': 'float 6s ease-in-out infinite',
+        'gradient-x': 'gradientX 8s ease infinite',
+        'spin-slow': 'spin 14s linear infinite',
       },
       keyframes: {
         orbit1: {
@@ -44,14 +55,18 @@ export default {
           '100%': { transform: 'rotate(360deg) rotateX(75deg) rotateY(35deg)' },
         },
         pulseGlow: {
-          '0%, 100%': { opacity: '0.4', filter: 'drop-shadow(0 0 8px rgba(232, 222, 201, 0.5))' },
-          '50%': { opacity: '0.8', filter: 'drop-shadow(0 0 20px rgba(232, 222, 201, 0.9))' },
+          '0%, 100%': { opacity: '0.35', transform: 'scale(0.98)' },
+          '50%': { opacity: '0.75', transform: 'scale(1.02)' },
         },
         float: {
           '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
           '50%': { transform: 'translateY(-12px) rotate(2deg)' },
-        }
-      }
+        },
+        gradientX: {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+        },
+      },
     },
   },
   plugins: [],

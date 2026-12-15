@@ -1,8 +1,40 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
+/* Colour palettes are kept in one place so the animated background
+   always matches the active theme. */
+const PALETTES = {
+  dark: {
+    bg: 0x09080e,
+    ink: 0xf5f3fa,
+    surface: 0x151120,
+    surface2: 0x261d3a,
+    accent: 0xff3d8b,
+    accent2: 0x8b5cf6,
+    accent3: 0xff9a3d,
+    particle: 0xf5f3fa,
+    particleOpacity: 0.5,
+    canvasOpacity: 0.9,
+    ambient: 0.45,
+  },
+  light: {
+    bg: 0xf6f7f4,
+    ink: 0x16191d,
+    surface: 0xdfe6da,
+    surface2: 0xc9d2c4,
+    accent: 0x1d4ed8,
+    accent2: 0x7c8f76,
+    accent3: 0x94a58d,
+    particle: 0x6f7d68,
+    particleOpacity: 0.3,
+    canvasOpacity: 0.38,
+    ambient: 0.85,
+  },
+};
+
 const Background3D = ({ darkMode }) => {
   const canvasRef = useRef(null);
+  const palette = darkMode ? PALETTES.dark : PALETTES.light;
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -25,25 +57,26 @@ const Background3D = ({ darkMode }) => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    // Colors matching palette
-    const colorBlack = new THREE.Color(0x050505);
-    const colorDarkBrown = new THREE.Color(0x2b1d17);
-    const colorMediumBrown = new THREE.Color(0x533c2a);
-    const colorCream = new THREE.Color(0xe8dec9);
+    const colorInk = new THREE.Color(palette.ink);
+    const colorSurface = new THREE.Color(palette.surface);
+    const colorSurface2 = new THREE.Color(palette.surface2);
+    const colorAccent = new THREE.Color(palette.accent);
+    const colorAccent2 = new THREE.Color(palette.accent2);
+    const colorAccent3 = new THREE.Color(palette.accent3);
 
     // 2. Lighting Setup
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+    const ambientLight = new THREE.AmbientLight(0xffffff, palette.ambient);
     scene.add(ambientLight);
 
-    const pointLight1 = new THREE.PointLight(colorCream, 1.8, 100);
+    const pointLight1 = new THREE.PointLight(colorInk, 1.8, 100);
     pointLight1.position.set(15, 20, 15);
     scene.add(pointLight1);
 
-    const pointLight2 = new THREE.PointLight(colorMediumBrown, 2.5, 100);
+    const pointLight2 = new THREE.PointLight(colorAccent, 2.4, 100);
     pointLight2.position.set(-20, -15, -10);
     scene.add(pointLight2);
 
-    const pointLight3 = new THREE.PointLight(colorDarkBrown, 3, 100);
+    const pointLight3 = new THREE.PointLight(colorAccent2, 2.6, 100);
     pointLight3.position.set(0, -25, 10);
     scene.add(pointLight3);
 
@@ -60,6 +93,7 @@ const Background3D = ({ darkMode }) => {
       new THREE.SphereGeometry(1.8, 32, 32),
     ];
 
+    const accentColors = [colorAccent, colorAccent2, colorAccent3];
     const meshArray = [];
     const count = 22;
 
@@ -67,15 +101,16 @@ const Background3D = ({ darkMode }) => {
       const geomIndex = i % shapes.length;
       const geometry = shapes[geomIndex];
 
-      // Material with metallic glass reflection
-      const isCreamAccent = i % 4 === 0;
+      const isAccent = i % 3 === 0;
+      const accentPick = accentColors[i % accentColors.length];
+
       const material = new THREE.MeshStandardMaterial({
-        color: isCreamAccent ? colorCream : (i % 2 === 0 ? colorMediumBrown : colorDarkBrown),
-        metalness: isCreamAccent ? 0.3 : 0.8,
-        roughness: isCreamAccent ? 0.2 : 0.4,
+        color: isAccent ? accentPick : i % 2 === 0 ? colorSurface2 : colorSurface,
+        metalness: isAccent ? 0.35 : 0.75,
+        roughness: isAccent ? 0.25 : 0.45,
         wireframe: i % 5 === 0,
         transparent: true,
-        opacity: isCreamAccent ? 0.65 : 0.45,
+        opacity: isAccent ? 0.5 : 0.4,
       });
 
       const mesh = new THREE.Mesh(geometry, material);
@@ -95,9 +130,6 @@ const Background3D = ({ darkMode }) => {
       mesh.userData = {
         rotSpeedX: (Math.random() - 0.5) * 0.008,
         rotSpeedY: (Math.random() - 0.5) * 0.008,
-        floatSpeedY: (Math.random() - 0.5) * 0.005,
-        floatSpeedX: (Math.random() - 0.5) * 0.003,
-        initialY: mesh.position.y,
       };
 
       geometriesGroup.add(mesh);
@@ -108,13 +140,11 @@ const Background3D = ({ darkMode }) => {
     const particleCount = 1200;
     const particleGeometry = new THREE.BufferGeometry();
     const particlePositions = new Float32Array(particleCount * 3);
-    const particleScales = new Float32Array(particleCount);
 
     for (let i = 0; i < particleCount * 3; i += 3) {
       particlePositions[i] = (Math.random() - 0.5) * 120;
       particlePositions[i + 1] = (Math.random() - 0.5) * 120;
       particlePositions[i + 2] = (Math.random() - 0.5) * 80;
-      particleScales[i / 3] = Math.random() * 0.15 + 0.05;
     }
 
     particleGeometry.setAttribute(
@@ -123,11 +153,11 @@ const Background3D = ({ darkMode }) => {
     );
 
     const particleMaterial = new THREE.PointsMaterial({
-      color: colorCream,
+      color: new THREE.Color(palette.particle),
       size: 0.15,
       transparent: true,
-      opacity: 0.5,
-      blending: THREE.AdditiveBlending,
+      opacity: palette.particleOpacity,
+      blending: darkMode ? THREE.AdditiveBlending : THREE.NormalBlending,
     });
 
     const particles = new THREE.Points(particleGeometry, particleMaterial);
@@ -194,15 +224,22 @@ const Background3D = ({ darkMode }) => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationFrameId);
+
+      // Free GPU resources before rebuilding for the next theme
+      meshArray.forEach((mesh) => mesh.material.dispose());
+      shapes.forEach((geometry) => geometry.dispose());
+      particleGeometry.dispose();
+      particleMaterial.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [darkMode, palette]);
 
   return (
     <canvas
       ref={canvasRef}
       className="fixed top-0 left-0 w-full h-full pointer-events-none z-0 transition-opacity duration-700"
-      style={{ opacity: darkMode ? 0.9 : 0.35 }}
+      style={{ opacity: palette.canvasOpacity }}
+      aria-hidden="true"
     />
   );
 };
