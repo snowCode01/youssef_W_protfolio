@@ -51,8 +51,8 @@ const Navbar = ({ darkMode, setDarkMode }) => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <a href="#home" className="flex items-center gap-2.5 group cursor-pointer">
-            <div className="relative w-10 h-10 rounded-xl bg-accent-gradient flex items-center justify-center shadow-glow-accent group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 preserve-3d">
-              <img src={logo} alt="Logo" width="512" height="512"  />
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden ring-1 ring-cream/20 shadow-glow-accent group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 preserve-3d">
+              <img src={logo} alt="Logo" width="512" height="512" className="w-full h-full object-cover" />
             </div>
             <span className="text-lg sm:text-xl font-bold tracking-wider uppercase font-sans">
               Black
